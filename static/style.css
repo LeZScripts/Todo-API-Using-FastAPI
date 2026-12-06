@@ -956,3 +956,38 @@ body {
     max-width: 100%;
   }
 }
+
+#task-dashboard:not([hidden]) {
+  display: contents;
+}
+
+.auth-panel {
+  max-width: 480px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 24px;
+}
+
+.auth-panel[hidden],
+#logout-btn[hidden] {
+  display: none;
+}
+
+.auth-panel h2 {
+  margin-bottom: 16px;
+}
+
+.auth-panel form {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#auth-message:empty {
+  display: none;
+}

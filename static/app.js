@@ -1,7 +1,4 @@
-// Determine API base URL (works whether served through FastAPI or opened directly)
-const API_BASE = window.location.protocol === 'file:' 
-  ? 'http://127.0.0.1:8000' 
-  : window.location.origin;
+const API_BASE = window.location.origin;
 
 // State management
 let todos = [];
@@ -37,10 +34,29 @@ const modalCloseBtn = document.getElementById('modal-close-btn');
 const modalCancelBtn = document.getElementById('modal-cancel-btn');
 
 
-const numberedTodos = todos.map((todo, index) => ({
-  todo,
-  number: index + 1,
-}));
+const authPanel = document.getElementById('auth-panel');
+const authForm = document.getElementById('auth-form');
+const authMessage = document.getElementById('auth-message');
+const dashboard = document.getElementById('task-dashboard');
+const logoutButton = document.getElementById('logout-btn');
+
+function showSignedOut() {
+  todos = [];
+  closeEditModal();
+  render();
+  dashboard.hidden = true;
+  logoutButton.hidden = true;
+  authPanel.hidden = false;
+}
+
+async function taskRequest(path, options) {
+  const response = await fetch(`${API_BASE}${path}`, options);
+  if (response.status === 401) {
+    showSignedOut();
+    authMessage.textContent = 'Sign in to access your tasks.';
+  }
+  return response;
+}
 
 // Toast Notification
 function showToast(message, type = 'info') {
@@ -75,7 +91,8 @@ function updateConnectionStatus(isOnline) {
 async function fetchTodos() {
   loadingSpinner.style.display = 'flex';
   try {
-    const res = await fetch(`${API_BASE}/todos`);
+    const res = await taskRequest(`/todos`);
+    if (res.status === 401) return;
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const data = await res.json();
     todos = Array.isArray(data) ? data : [];
@@ -99,7 +116,7 @@ async function createTodo(title) {
       completed: false
     };
 
-    const res = await fetch(`${API_BASE}/todos`, {
+    const res = await taskRequest(`/todos`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newTodoPayload)
@@ -127,7 +144,7 @@ async function toggleTodo(id) {
   };
 
   try {
-    const res = await fetch(`${API_BASE}/todos/${id}`, {
+    const res = await taskRequest(`/todos/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updatedPayload)
@@ -152,7 +169,7 @@ async function saveEditTodo(id, newTitle, isCompleted) {
   };
 
   try {
-    const res = await fetch(`${API_BASE}/todos/${id}`, {
+    const res = await taskRequest(`/todos/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updatedPayload)
@@ -171,7 +188,7 @@ async function saveEditTodo(id, newTitle, isCompleted) {
 // Delete todo
 async function deleteTodo(id) {
   try {
-    const res = await fetch(`${API_BASE}/todos/${id}`, {
+    const res = await taskRequest(`/todos/${id}`, {
       method: 'DELETE'
     });
 
@@ -385,5 +402,63 @@ refreshBtn.addEventListener('click', () => {
   showToast('Synced with server', 'info');
 });
 
-// Initial boot
-fetchTodos();
+authForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  authMessage.textContent = '';
+  const action = event.submitter?.value || 'login';
+  const buttons = authForm.querySelectorAll('button');
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    const response = await fetch(`${API_BASE}/auth/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('auth-username').value,
+        password: document.getElementById('auth-password').value,
+      }),
+    });
+    if (response.ok) {
+      authForm.reset();
+      window.location.reload();
+      return;
+    }
+    const error = await response.json();
+    authMessage.textContent = typeof error.detail === 'string'
+      ? error.detail
+      : 'Use a username with 3–32 letters, numbers, or underscores and a password of at least 8 characters.';
+  } catch {
+    authMessage.textContent = 'Could not reach the server. Try again.';
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+});
+
+logoutButton.addEventListener('click', async () => {
+  try {
+    const response = await fetch(`${API_BASE}/auth/logout`, { method: 'POST' });
+    if (!response.ok) throw new Error('Sign out failed');
+    showSignedOut();
+    window.location.reload();
+  } catch {
+    showToast('Could not sign out. Try again.', 'error');
+  }
+});
+
+async function loadDashboard() {
+  try {
+    const response = await fetch(`${API_BASE}/auth/me`);
+    if (response.status === 401) {
+      showSignedOut();
+      return;
+    }
+    if (!response.ok) throw new Error('Session check failed');
+    dashboard.hidden = false;
+    logoutButton.hidden = false;
+    await fetchTodos();
+  } catch {
+    showSignedOut();
+    authMessage.textContent = 'Could not reach the server. Try again.';
+  }
+}
+
+loadDashboard();

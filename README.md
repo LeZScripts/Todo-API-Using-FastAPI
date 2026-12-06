@@ -15,7 +15,7 @@ A fast, lightweight, and modern Todo application built with **FastAPI** on the b
   - **Toast Notifications**: Smooth visual feedback for all user actions.
   - **Responsive Design**: Beautiful typography, fluid transitions, and mobile-friendly layout.
 - **📖 Auto-Generated Documentation**: Instant Swagger UI (`/docs`) and ReDoc (`/redoc`) API explorers.
-- **🌐 CORS Enabled**: Cross-Origin Resource Sharing enabled for both local and decoupled frontend setups.
+- **Private task lists**: Create an account and sign in. FastAPI uses a session cookie and checks the signed-in account on every task request.
 
 ---
 
@@ -89,35 +89,29 @@ The application will be running at:
 | `PUT` | `/todos/{todo_id}` | Update an existing todo item | `{"title": "Buy groceries and cook", "completed": true}` |
 | `DELETE` | `/todos/{todo_id}` | Delete a todo item by ID | _None_ |
 
-> **Note**: For `POST /todos`, the `ID` is optional. If omitted, the backend automatically increments and assigns the next available ID.
+Task IDs are assigned by SQLite. The dashboard displays the task’s position in your list.
+
+Existing tasks created before accounts were introduced remain in SQLite without an owner and are hidden from every account. New tasks are visible only to their creator.
 
 ---
 
-## 💻 Example API Usage (cURL)
+## Try the API with an account
 
-### Add a New Task
+Register once and save the session cookie. On later visits, use `/auth/login` with the same credentials.
+
 ```bash
-curl -X POST "http://127.0.0.1:8000/todos" \
-     -H "Content-Type: application/json" \
-     -d '{"title": "Complete FastAPI project"}'
+curl -c todo-cookies.txt -X POST http://127.0.0.1:8000/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"demo_user","password":"a-local-demo-password"}'
+
+curl -b todo-cookies.txt -X POST http://127.0.0.1:8000/todos \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Complete FastAPI project"}'
+
+curl -b todo-cookies.txt http://127.0.0.1:8000/todos
 ```
 
-### List All Tasks
-```bash
-curl -X GET "http://127.0.0.1:8000/todos"
-```
-
-### Update a Task
-```bash
-curl -X PUT "http://127.0.0.1:8000/todos/1" \
-     -H "Content-Type: application/json" \
-     -d '{"title": "Complete FastAPI project", "completed": true}'
-```
-
-### Delete a Task
-```bash
-curl -X DELETE "http://127.0.0.1:8000/todos/1"
-```
+The session cookie grants access to your account. Keep the cookie file local. On a hosted service, the SQLite database must be on persistent storage if accounts and tasks need to survive redeployment.
 
 ---
 

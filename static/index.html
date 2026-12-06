@@ -28,6 +28,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" id="logout-btn" class="btn btn-secondary" hidden>Sign out</button>
         <div id="connection-status" class="status-pill connected">
           <span class="status-dot"></span>
           <span class="status-text">API Online</span>
@@ -45,6 +46,28 @@
       </div>
     </header>
 
+    <section id="auth-panel" class="main-card auth-panel" hidden>
+      <h2>Sign in to your task list</h2>
+      <form id="auth-form" method="post">
+        <div class="input-field">
+          <label for="auth-username">Username</label>
+          <input id="auth-username" autocomplete="username" required
+                 minlength="3" maxlength="32" pattern="[A-Za-z0-9_]+" />
+        </div>
+        <div class="input-field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" autocomplete="current-password"
+                 required minlength="8" maxlength="128" />
+        </div>
+        <p id="auth-message" role="status"></p>
+        <div class="auth-actions">
+          <button type="submit" value="login" class="btn btn-primary">Sign in</button>
+          <button type="submit" value="register" class="btn btn-secondary">Create account</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="task-dashboard" hidden>
     <!-- Stats Overview -->
     <section class="stats-grid">
       <div class="stat-card">
@@ -201,6 +224,8 @@
           </div>
         </form>
       </div>
+    </div>
+
     </div>
 
     <!-- Toast Notification Container -->
