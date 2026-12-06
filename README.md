@@ -10,7 +10,7 @@ A fast, lightweight, and modern Todo application built with **FastAPI** on the b
 - **🎨 Interactive Web Dashboard**:
   - **Live Task Management**: Add, update, toggle completion, and delete tasks.
   - **Live Progress & Stats**: Instant counters for Total, Pending, and Completed tasks with a visual progress bar.
-  - **Search & Filters**: Search tasks by title or ID; filter easily by All, Pending, or Completed.
+  - **Search & Filters**: Search by title or displayed task number, or filter by All, Pending, or Completed. Task numbers follow their position in the full list.
   - **Inline Editing**: Quickly rename tasks or edit completion status via a clean modal interface.
   - **Toast Notifications**: Smooth visual feedback for all user actions.
   - **Responsive Design**: Beautiful typography, fluid transitions, and mobile-friendly layout.

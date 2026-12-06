@@ -36,6 +36,12 @@ const editTodoCompleted = document.getElementById('edit-todo-completed');
 const modalCloseBtn = document.getElementById('modal-close-btn');
 const modalCancelBtn = document.getElementById('modal-cancel-btn');
 
+
+const numberedTodos = todos.map((todo, index) => ({
+  todo,
+  number: index + 1,
+}));
+
 // Toast Notification
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
@@ -194,17 +200,19 @@ function closeEditModal() {
 
 // Filter and search logic
 function getFilteredTodos() {
-  return todos.filter(todo => {
+  const query = searchQuery.trim().toLowerCase();
+  const numberedTodos = todos.map((todo, index) => ({ todo, number: index + 1 }));
+
+  return numberedTodos.filter(({ todo, number }) => {
     // Filter by tab
     if (activeFilter === 'active' && todo.completed) return false;
     if (activeFilter === 'completed' && !todo.completed) return false;
 
     // Filter by search query
-    if (searchQuery.trim() !== '') {
-      const q = searchQuery.toLowerCase();
-      const matchTitle = (todo.title || '').toLowerCase().includes(q);
-      const matchId = String(todo.ID || '').includes(q);
-      if (!matchTitle && !matchId) return false;
+    if (query) {
+      const matchTitle = (todo.title || '').toLowerCase().includes(query);
+      const matchNumber = query === `#${number}` || String(number).includes(query);
+      if (!matchTitle && !matchNumber) return false;
     }
 
     return true;
@@ -246,7 +254,7 @@ function render() {
   } else {
     emptyState.style.display = 'none';
 
-    filtered.forEach(todo => {
+    filtered.forEach(({ todo, number }) => {
       const li = document.createElement('li');
       li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
       li.dataset.id = todo.ID;
@@ -261,7 +269,7 @@ function render() {
             </span>
           </button>
           <div class="todo-title-wrap">
-            <span class="todo-id-badge">#${todo.ID}</span>
+            <span class="todo-id-badge">#${number}</span>
             <span class="todo-title">${escapeHtml(todo.title)}</span>
           </div>
         </div>
